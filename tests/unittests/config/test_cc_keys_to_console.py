@@ -5,7 +5,7 @@ from unittest import mock
 
 import pytest
 
-from cloudinit.config import cc_keys_to_console
+from cloudinit.config import Config, cc_keys_to_console
 from cloudinit.config.schema import (
     SchemaValidationError,
     get_schema,
@@ -37,13 +37,18 @@ class TestHandle:
         ],
     )
     def test_emit_keys_to_console_config(
-        self, m_subp, m_path_exists, _m_multi_log, cfg, subp_called
-    ):
+        self,
+        m_subp: mock.MagicMock,
+        m_path_exists: mock.MagicMock,
+        _m_multi_log: mock.MagicMock,
+        cfg: Config,
+        subp_called: bool,
+    ) -> None:
         # Ensure we always find the helper
         m_path_exists.return_value = True
         m_subp.return_value = ("", "")
 
-        cc_keys_to_console.handle("name", cfg, mock.Mock(), ())
+        cc_keys_to_console.handle("name", cfg, mock.Mock(), [])
 
         assert subp_called == (m_subp.call_count == 1)
 
@@ -130,7 +135,7 @@ class TestKeysToConsoleSchema:
         ),
     )
     @skipUnlessJsonSchema()
-    def test_schema_validation(self, config, error_msg):
+    def test_schema_validation(self, config: Config, error_msg: str) -> None:
         """Assert expected schema validation and error messages."""
         # New-style schema $defs exist in config/cloud-init-schema*.json
         schema = get_schema()
